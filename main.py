@@ -38,6 +38,16 @@ def validate(text: str) -> str:
         raise ValueError(f"entry is {len(stripped)} chars, max is {MAX_CHARS}")
     if "\n" in stripped:
         raise ValueError("entry must be one line, no line breaks")
+    # The rules ask for the sentence as it was said, quoted as speech, with
+    # at most one sentence of context before it: the quoted part must be
+    # present, and only one sentence may precede it.
+    quote_start = stripped.find("'")
+    quote_end = stripped.rfind("'")
+    if quote_start < 0 or quote_end <= quote_start:
+        raise ValueError("entry must carry the line quoted as speech")
+    context = stripped[:quote_start].strip()
+    if context.count(".") > 1 or "?" in context or "!" in context:
+        raise ValueError("at most one sentence of context before the line")
     return stripped
 
 
